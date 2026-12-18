@@ -2,9 +2,16 @@
 	/** Группа стартов: «Эти выходные», «Январь». Заголовок прилипает при прокрутке. */
 	import { plural, type EventSummary, type TimelineGroup } from '#lib/events.ts';
 	import EventRow from './EventRow.svelte';
+	import EventPoster from './EventPoster.svelte';
+	import type { View } from '#lib/filter-state.svelte.ts';
+	import { animateChange, eventVt } from '#lib/motion/view-change.ts';
 
-	let { group, day, limit = 6 }: { group: TimelineGroup<EventSummary>; day: string; limit?: number } =
-		$props();
+	let {
+		group,
+		day,
+		view = 'list',
+		limit = 6
+	}: { group: TimelineGroup<EventSummary>; day: string; view?: View; limit?: number } = $props();
 
 	let expanded = $state(false);
 	// Если скрывать почти нечего, показываем всё сразу
@@ -14,20 +21,26 @@
 </script>
 
 <section class="group" id={group.id} data-kind={group.kind} aria-labelledby="{group.id}-title">
-	<header class="head">
+	<header class="head" data-vt="head" style:--vt={group.id}>
 		<h2 id="{group.id}-title">{group.title}</h2>
 		<span class="sub">{group.sub}</span>
 		<span class="count">{group.items.length} {plural(group.items.length, ['старт', 'старта', 'стартов'])}</span>
 	</header>
 
-	<ul>
+	<ul class={view}>
 		{#each visible as event (event.id)}
-			<li><EventRow {event} {day} ongoing={group.kind === 'ongoing'} /></li>
+			<li data-vt="ev" style:--vt={eventVt(event.id)}>
+				{#if view === 'poster'}
+					<EventPoster {event} {day} />
+				{:else}
+					<EventRow {event} {day} ongoing={group.kind === 'ongoing'} />
+				{/if}
+			</li>
 		{/each}
 	</ul>
 
 	{#if collapsible}
-		<button class="more press" onclick={() => (expanded = !expanded)} aria-expanded={expanded}>
+		<button class="more press" onclick={() => animateChange(() => (expanded = !expanded))} aria-expanded={expanded}>
 			{expanded ? 'Свернуть' : `Показать ещё ${hidden} ${plural(hidden, ['старт', 'старта', 'стартов'])}`}
 		</button>
 	{/if}
@@ -91,8 +104,21 @@
 		padding: 0;
 		list-style: none;
 	}
-	li + li {
+	.list li + li {
 		border-top: var(--rule-thin);
+	}
+	/* Афиша: 2 колонки на телефоне, 3 — на компьютере */
+	.poster {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--sp-4) var(--sp-3);
+		padding-top: var(--sp-3);
+	}
+	@media (min-width: 720px) {
+		.poster {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--sp-5) var(--sp-4);
+		}
 	}
 	.more {
 		width: 100%;

@@ -45,6 +45,101 @@
 	animation-timing-function: var(--ease-out);
 }
 
+/*
+ * Смена содержимого на месте (фильтры, вид «Список/Афиша», «Показать ещё»).
+ * Страница целиком не двигается, только строки и заголовки групп.
+ */
+:root[data-nav-dir='change']::view-transition-old(root) {
+	animation: var(--dur-fast) var(--ease-in) both fade-out;
+}
+:root[data-nav-dir='change']::view-transition-new(root) {
+	animation: var(--dur-base) var(--ease-out) both fade-in;
+}
+::view-transition-group(.ev),
+::view-transition-group(.group-head) {
+	animation-duration: var(--dur-base);
+	animation-timing-function: var(--ease-out);
+}
+/* Имена включаются только на время смены: при переходе между страницами строки едут вместе со страницей */
+:root[data-nav-dir='change'] [data-vt] {
+	view-transition-name: var(--vt);
+}
+:root[data-nav-dir='change'] [data-vt='ev'] {
+	view-transition-class: ev;
+}
+:root[data-nav-dir='change'] [data-vt='head'] {
+	view-transition-class: group-head;
+}
+
+/* Строка осталась — переезжает; её «до» и «после» плавно перетекают друг в друга */
+::view-transition-old(.ev),
+::view-transition-new(.ev) {
+	height: 100%;
+	object-fit: cover;
+	object-position: top left;
+}
+/* Строка появилась */
+::view-transition-new(.ev):only-child {
+	animation: var(--dur-base) var(--ease-out) var(--dur-fast) both pop-in;
+}
+/* Строка исчезла */
+::view-transition-old(.ev):only-child {
+	animation: var(--dur-fast) var(--ease-in) both pop-out;
+}
+/* Липкие элементы остаются поверх переезжающих строк */
+::view-transition-group(.group-head) {
+	z-index: 2;
+}
+::view-transition-group(season) {
+	z-index: 3;
+}
+::view-transition-group(header),
+::view-transition-group(tabbar) {
+	z-index: 4;
+}
+::view-transition-group(nav-underline),
+::view-transition-group(tab-indicator) {
+	z-index: 5;
+}
+
+@keyframes fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes pop-in {
+	from {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+}
+@keyframes pop-out {
+	to {
+		opacity: 0;
+		transform: scale(0.97);
+	}
+}
+
+/* Раскрытие <details> («За рубежом») — по высоте, где браузер умеет */
+:root {
+	interpolate-size: allow-keywords;
+}
+details::details-content {
+	block-size: 0;
+	overflow: hidden;
+	transition:
+		block-size var(--dur-base) var(--ease-out),
+		content-visibility var(--dur-base) allow-discrete;
+}
+details[open]::details-content {
+	block-size: auto;
+}
+
 /* Отклик на нажатие: элемент слегка «вдавливается» под пальцем */
 .press {
 	transition: transform var(--dur-fast) var(--ease-out);
@@ -54,6 +149,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	details::details-content {
+		transition: none;
+	}
 	::view-transition-group(*),
 	::view-transition-old(*),
 	::view-transition-new(*) {

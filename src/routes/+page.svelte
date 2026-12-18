@@ -9,21 +9,48 @@
 	import { site } from '#lib/config/site.ts';
 	import { features } from '#lib/config/features.ts';
 	import { buildTimeline, isAbroad, monthCounts, plural } from '#lib/events.ts';
+	import { activeCount, applyFilters, facetCount, SPORTS } from '#lib/filters.ts';
+	import { FeedState } from '#lib/filter-state.svelte.ts';
 	import EventGroup from '#lib/components/EventGroup.svelte';
 	import EventRow from '#lib/components/EventRow.svelte';
+	import EventPoster from '#lib/components/EventPoster.svelte';
 	import SeasonRibbon from '#lib/components/SeasonRibbon.svelte';
 	import DeadlineStrip from '#lib/components/DeadlineStrip.svelte';
+	import SearchBox from '#lib/components/SearchBox.svelte';
+	import ViewToggle from '#lib/components/ViewToggle.svelte';
+	import FilterPanel from '#lib/components/FilterPanel.svelte';
+	import FilterSheet from '#lib/components/FilterSheet.svelte';
+	import Chips from '#lib/components/Chips.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { eventVt } from '#lib/motion/view-change.ts';
 
 	let { data } = $props();
 
-	const home = $derived(data.events.filter((e) => !isAbroad(e)));
-	const abroad = $derived(data.events.filter(isAbroad));
+	const feed = new FeedState();
+	let sheet: FilterSheet;
+	let mounted = $state(false);
+
+	const filtered = $derived(applyFilters(data.events, feed.filters));
+	const active = $derived(activeCount(feed.filters));
+	const home = $derived(filtered.filter((e) => !isAbroad(e)));
+	const abroad = $derived(filtered.filter(isAbroad));
 	const groups = $derived(buildTimeline(home, data.day));
 	const counts = $derived(monthCounts(home));
+	const sportCounts = $derived(
+		Object.fromEntries(SPORTS.map((s) => [s.slug, facetCount(data.events, feed.filters, 'sport', s.slug)]))
+	);
 
 	const intro = !introPlayed;
 	onMount(() => {
 		introPlayed = true;
+		feed.restore(); // фильтры из ссылки и сохранённый вид
+		mounted = true;
+	});
+
+	// Любое изменение фильтров — сразу в адрес страницы
+	$effect(() => {
+		JSON.stringify(feed.filters);
+		if (mounted) feed.syncUrl();
 	});
 </script>
 
@@ -44,8 +71,11 @@
 </section>
 
 <div class="wrap layout">
-	<aside class="side">
+	<aside class="side" class:bare={!home.length}>
 		<SeasonRibbon {counts} {groups} />
+		<div class="side-filters">
+			<FilterPanel {feed} events={data.events} />
+		</div>
 		<dl class="facts">
 			<div><dt>В России</dt><dd>{home.length}</dd></div>
 			<div><dt>За рубежом</dt><dd>{abroad.length}</dd></div>
@@ -54,13 +84,41 @@
 	</aside>
 
 	<div class="feed">
+		<div class="toolbar">
+			<SearchBox bind:value={feed.filters.q} />
+			<ViewToggle view={feed.view} onchange={(v) => feed.setView(v)} />
+		</div>
+
+		<!-- Телефон: быстрые чипы видов спорта + все фильтры в панели снизу -->
+		<div class="quick">
+			<button type="button" class="filters-btn press" onclick={() => sheet.open()}>
+				<Icon name="filter" size={18} />Фильтры{#if active}<span class="badge">{active}</span>{/if}
+			</button>
+			<Chips label="Вид спорта" options={SPORTS} selected={feed.filters.sport} counts={sportCounts} onpick={(s) => feed.toggle('sport', s)} />
+		</div>
+
+		{#if active}
+			<p class="found" aria-live="polite">
+				<span>Найдено <b>{filtered.length}</b> {plural(filtered.length, ['старт', 'старта', 'стартов'])}</span>
+				<button type="button" onclick={() => feed.reset()}>Сбросить</button>
+			</p>
+		{/if}
+
 		{#if features.deadlineStrip}
-			<DeadlineStrip events={data.events} day={data.day} />
+			<DeadlineStrip events={filtered} day={data.day} />
 		{/if}
 
 		{#each groups as group (group.id)}
-			<EventGroup {group} day={data.day} />
+			<EventGroup {group} day={data.day} view={feed.view} limit={feed.view === 'poster' ? 7 : 6} />
 		{/each}
+
+		{#if !filtered.length}
+			<div class="empty">
+				<h2>Таких стартов пока нет</h2>
+				<p>Уберите часть фильтров — например, уровень или город. Новые турниры появляются в календаре каждую неделю.</p>
+				<button type="button" class="press" onclick={() => feed.reset()}>Показать все старты</button>
+			</div>
+		{/if}
 
 		{#if abroad.length}
 			<details class="abroad">
@@ -72,15 +130,23 @@
 						].join(', ')}</span
 					>
 				</summary>
-				<ul>
+				<ul class={feed.view}>
 					{#each abroad as event (event.id)}
-						<li><EventRow {event} day={data.day} ongoing={event.start < data.day} /></li>
+						<li data-vt="ev" style:--vt={eventVt(event.id)}>
+							{#if feed.view === 'poster'}
+								<EventPoster {event} day={data.day} />
+							{:else}
+								<EventRow {event} day={data.day} ongoing={event.start < data.day} />
+							{/if}
+						</li>
 					{/each}
 				</ul>
 			</details>
 		{/if}
 	</div>
 </div>
+
+<FilterSheet bind:this={sheet} {feed} events={data.events} found={filtered.length} />
 
 <style>
 	/* ── Обложка: компактная, чтобы старты начинались с первого экрана ── */
@@ -161,8 +227,121 @@
 		border-bottom: var(--rule-thin);
 		background: var(--paper);
 	}
-	.facts {
+	.facts,
+	.side-filters {
 		display: none;
+	}
+	/* Ничего не нашлось — пустая лента сезона на телефоне не нужна */
+	.side.bare {
+		display: none;
+	}
+
+	/* ── Поиск, вид, быстрые фильтры ── */
+	.toolbar {
+		display: flex;
+		gap: var(--sp-2);
+		margin-top: var(--sp-4);
+	}
+	.toolbar > :global(:first-child) {
+		flex: 1;
+	}
+	.quick {
+		display: flex;
+		gap: 6px;
+		margin: var(--sp-3) calc(var(--gutter) * -1) 0;
+		padding: 0 var(--gutter) var(--sp-1);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.quick::-webkit-scrollbar {
+		display: none;
+	}
+	.quick :global(.chips) {
+		flex-wrap: nowrap;
+	}
+	.filters-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		flex: none;
+		height: 32px;
+		padding: 0 11px;
+		border: 0;
+		background: var(--ink);
+		color: var(--paper);
+		font-size: 13px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.badge {
+		display: grid;
+		place-items: center;
+		min-width: 18px;
+		height: 18px;
+		padding: 0 4px;
+		background: var(--red);
+		font-size: 11px;
+		animation: var(--dur-base) var(--ease-out) badge-in;
+	}
+	@keyframes badge-in {
+		from {
+			transform: scale(0.4);
+			opacity: 0;
+		}
+	}
+	/* Липкая лента сезона остаётся поверх строк, пока лента перестраивается */
+	:global(:root[data-nav-dir='change']) .side {
+		view-transition-name: season;
+	}
+	.found {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--sp-3);
+		margin-top: var(--sp-3);
+		font-size: var(--fs-sm);
+		color: var(--text);
+	}
+	.found b {
+		color: var(--ink);
+	}
+	.found button {
+		border: 0;
+		padding: 0;
+		background: none;
+		color: var(--red);
+		font-size: inherit;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+	.empty {
+		margin-top: var(--sp-5);
+		padding: var(--sp-6) var(--sp-4);
+		background: var(--gray);
+		text-align: center;
+	}
+	.empty h2 {
+		font-size: var(--fs-xl);
+	}
+	.empty p {
+		max-width: 44ch;
+		margin: var(--sp-2) auto var(--sp-4);
+		color: var(--text);
+	}
+	.empty button {
+		height: 48px;
+		padding: 0 var(--sp-5);
+		border: 0;
+		background: var(--ink);
+		color: var(--paper);
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.abroad ul.poster {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--sp-4) var(--sp-3);
 	}
 
 	.abroad {
@@ -230,7 +409,7 @@
 		.layout {
 			--stick-top: calc(var(--header-h) + env(safe-area-inset-top));
 			display: grid;
-			grid-template-columns: 200px minmax(0, 1fr);
+			grid-template-columns: 240px minmax(0, 1fr);
 			gap: var(--sp-6);
 			align-items: start;
 			margin-top: var(--sp-5);
@@ -240,6 +419,29 @@
 			height: auto;
 			margin: 0;
 			border: 0;
+		}
+		.toolbar {
+			margin-top: 0;
+		}
+		.quick {
+			display: none;
+		}
+		.side.bare {
+			display: block;
+		}
+		.side-filters {
+			display: block;
+			margin-top: var(--sp-5);
+			padding-top: var(--sp-4);
+			border-top: var(--rule-bold);
+		}
+		.side {
+			max-height: calc(100dvh - var(--header-h) - var(--sp-6));
+			overflow-y: auto;
+			scrollbar-width: thin;
+		}
+		.abroad ul.poster {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 		.facts {
 			display: grid;

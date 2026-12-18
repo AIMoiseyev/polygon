@@ -6,6 +6,7 @@
 	import oswaldCyr from '#lib/assets/fonts/oswald-cyr.woff2?url';
 	import Header from '#lib/components/Header.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
+	import ToTop from '#lib/components/ToTop.svelte';
 	import { site } from '#lib/config/site.ts';
 
 	let { children } = $props();
@@ -19,18 +20,20 @@
 </svelte:head>
 
 <Header />
-<main>
+<main tabindex="-1">
 	{@render children()}
 </main>
 <footer class="wrap footer">
 	<p>{site.demoNote}. Данные о турнирах — из открытого календаря «Полигона».</p>
 	<p><a href={site.links.original} rel="noopener">thepolygon.ru ↗</a></p>
 </footer>
+<ToTop />
 <TabBar />
 
 <style>
 	main {
 		min-height: 60vh;
+		outline: none; /* фокус сюда ставит кнопка «Наверх» — рамка не нужна */
 	}
 	.footer {
 		display: flex;

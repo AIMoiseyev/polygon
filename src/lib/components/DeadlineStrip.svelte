@@ -19,7 +19,7 @@
 		<h2 id="deadline-title">Успейте записаться</h2>
 		<ul>
 			{#each soon as { e, left } (e.id)}
-				<li>
+				<li data-vt="ev" style:--vt="dl-{e.id}">
 					<a class="card press" href="https://turniry.thepolygon.ru/t/{e.id}/" target="_blank" rel="noopener" class:hot={left <= 7}>
 						<span class="left">
 							<b class:word={left === 0}>{left === 0 ? 'Сегодня' : left}</b>
