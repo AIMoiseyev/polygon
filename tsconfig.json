@@ -1,0 +1,12 @@
+{
+	"extends": "$app/tsconfig",
+	"include": ["src", "scripts", "*"],
+	"exclude": ["src/service-worker"],
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+	"compilerOptions": {
+		"strict": true,
+		"skipLibCheck": true,
+		"resolveJsonModule": true,
+		"types": ["$app/types", "node"]
+	}
+}

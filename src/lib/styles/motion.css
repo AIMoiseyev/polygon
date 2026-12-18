@@ -1,0 +1,62 @@
+/*
+ * Анимации переходов между страницами (View Transitions API).
+ * Шапка, таб-бар и индикаторы активного пункта живут отдельно от страницы:
+ * они не «уезжают» вместе с контентом, а индикатор плавно переезжает на новое место.
+ */
+
+/* Контент страницы: уходит со сдвигом и затуханием, новый приходит с другой стороны */
+::view-transition-old(root) {
+	animation: var(--dur-fast) var(--ease-in) both vt-out;
+}
+::view-transition-new(root) {
+	animation: var(--dur-base) var(--ease-out) both vt-in;
+}
+
+@keyframes vt-out {
+	to {
+		opacity: 0;
+		transform: translateX(calc(var(--vt-dir, 0) * var(--shift) * -1))
+			translateY(calc(var(--vt-up, 0) * -8px));
+	}
+}
+@keyframes vt-in {
+	from {
+		opacity: 0;
+		transform: translateX(calc(var(--vt-dir, 0) * var(--shift)))
+			translateY(calc(var(--vt-up, 0) * 12px));
+	}
+}
+
+/* Направление: вкладка правее — листаем влево, левее — вправо, вглубь — снизу вверх */
+:root[data-nav-dir='forward'] {
+	--vt-dir: 1;
+}
+:root[data-nav-dir='back'] {
+	--vt-dir: -1;
+}
+:root[data-nav-dir='deeper'] {
+	--vt-up: 1;
+}
+
+/* Индикатор активного пункта плавно переезжает между пунктами меню */
+::view-transition-group(tab-indicator),
+::view-transition-group(nav-underline) {
+	animation-duration: var(--dur-base);
+	animation-timing-function: var(--ease-out);
+}
+
+/* Отклик на нажатие: элемент слегка «вдавливается» под пальцем */
+.press {
+	transition: transform var(--dur-fast) var(--ease-out);
+}
+.press:active {
+	transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}

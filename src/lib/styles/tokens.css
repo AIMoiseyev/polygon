@@ -1,0 +1,101 @@
+/*
+ * Дизайн-токены «Полигона». Всё, что касается внешнего вида, меняется здесь.
+ * Цвета взяты с действующего сайта (thepolygon.ru, turniry.thepolygon.ru).
+ */
+
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('../assets/fonts/oswald-cyr.woff2') format('woff2');
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('../assets/fonts/oswald-lat.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'PT Serif';
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../assets/fonts/ptserif-i-cyr.woff2') format('woff2');
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+	font-family: 'PT Serif';
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../assets/fonts/ptserif-i-lat.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+	/* Цвета бренда */
+	--red: #e20b2d;
+	--red-dark: #b80823;
+	--ink: #131313;
+	--paper: #ffffff;
+	--gray: #f5f5f5;
+	--rule: #d9d9d9;
+	--muted: #666666;
+	--text: #333333;
+	--ok: #0a7a4b;
+
+	/* Цвета видов спорта (метка у турнира) */
+	--sport-crossfit: var(--red);
+	--sport-functional: #f07c00;
+	--sport-race: #2f6bd8;
+	--sport-gto: #1d8a4e;
+	--sport-weightlifting: #7b45b0;
+
+	/* Шрифты */
+	--font-display: 'Oswald', 'Arial Narrow', sans-serif;
+	--font-serif: 'PT Serif', Georgia, serif;
+	--font-sans: Arial, 'Helvetica Neue', sans-serif;
+
+	/* Размеры текста (fluid) */
+	--fs-xs: 0.75rem;
+	--fs-sm: 0.875rem;
+	--fs-md: 1rem;
+	--fs-lg: 1.25rem;
+	--fs-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+	--fs-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+
+	/* Отступы */
+	--sp-1: 4px;
+	--sp-2: 8px;
+	--sp-3: 12px;
+	--sp-4: 16px;
+	--sp-5: 24px;
+	--sp-6: 32px;
+	--sp-7: 48px;
+
+	/* Линии, радиусы, тени */
+	--rule-thin: 1px solid var(--rule);
+	--rule-bold: 3px solid var(--ink);
+	--radius: 0; /* «Полигон» — прямые углы, журнальная стилистика */
+	--shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+
+	/* Раскладка */
+	--wrap: 1180px;
+	--gutter: clamp(16px, 4vw, 24px);
+	--header-h: 64px;
+	--tabbar-h: 60px;
+}
+
+/* Движение: длительности и кривые. Ускорить/замедлить все анимации — здесь. */
+:root {
+	--dur-fast: 120ms;
+	--dur-base: 240ms;
+	--dur-slow: 600ms;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+	--shift: 24px; /* насколько сдвигается страница при переходе */
+}
