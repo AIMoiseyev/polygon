@@ -26,6 +26,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Свежие турниры из таблицы «Полигона»
+        run: npm run fetch
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}
