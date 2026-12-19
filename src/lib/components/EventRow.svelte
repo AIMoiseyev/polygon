@@ -13,6 +13,7 @@
 		weekdayShort,
 		type EventSummary
 	} from '#lib/events.ts';
+	import { resolve } from '$app/paths';
 
 	let { event: e, day, ongoing = false }: { event: EventSummary; day: string; ongoing?: boolean } = $props();
 
@@ -20,11 +21,10 @@
 	const left = $derived(e.regDeadline ? daysUntil(e.regDeadline, day) : null);
 	const thumb = $derived(thumbUrl(e.image));
 	const multiDay = $derived(e.start !== e.end && e.start.slice(0, 7) === e.end.slice(0, 7));
-	// Временно ведём на карточку действующего каталога; своя карточка — шаг 4
-	const href = $derived(`https://turniry.thepolygon.ru/t/${e.id}/`);
+	const href = $derived(resolve('/t/[id]', { id: e.id }));
 </script>
 
-<a class="row press" {href} target="_blank" rel="noopener" style:--mark={sportColor(e.sport)}>
+<a class="row press" {href} style:--mark={sportColor(e.sport)}>
 	<span class="date" aria-hidden="true">
 		{#if ongoing}
 			<b class="small">до {dayOfMonth(e.end)}</b><small>{shortDate(e.end).split(' ')[1]}</small>
@@ -35,9 +35,9 @@
 	</span>
 
 	{#if thumb}
-		<img class="thumb" src={thumb} alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+		<img class="thumb" data-thumb={e.id} src={thumb} alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 	{:else}
-		<span class="thumb empty" aria-hidden="true">{e.name.charAt(0)}</span>
+		<span class="thumb empty" data-thumb={e.id} aria-hidden="true">{e.name.charAt(0)}</span>
 	{/if}
 
 	<span class="main">

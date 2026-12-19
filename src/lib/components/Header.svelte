@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { nav } from '#lib/config/site.ts';
+	import { nav, navIndex } from '#lib/config/site.ts';
 	import Logo from './Logo.svelte';
 
-	const isActive = (href: string) =>
-		href === '/' ? page.route.id === '/' : (page.route.id ?? '').startsWith(href);
+	const active = $derived(navIndex(page.route.id));
+	const isActive = (href: string) => active >= 0 && nav[active].href === href;
 </script>
 
 <header class="header">

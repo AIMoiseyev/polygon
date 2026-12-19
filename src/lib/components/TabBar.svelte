@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { nav } from '#lib/config/site.ts';
+	import { nav, navIndex } from '#lib/config/site.ts';
 	import Icon from './Icon.svelte';
 
-	const isActive = (href: string) =>
-		href === '/' ? page.route.id === '/' : (page.route.id ?? '').startsWith(href);
-	const activeIndex = $derived(nav.findIndex((item) => isActive(item.href)));
+	const activeIndex = $derived(navIndex(page.route.id));
+	const isActive = (href: string) => activeIndex >= 0 && nav[activeIndex].href === href;
 </script>
 
 <nav class="tabbar" aria-label="Нижняя навигация" style:--count={nav.length}>

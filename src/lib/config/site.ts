@@ -22,3 +22,14 @@ export const nav = [
 	{ href: '/favorites', label: 'Избранное', icon: 'bookmark' },
 	{ href: '/me', label: 'Кабинет', icon: 'user' }
 ] as const;
+
+/**
+ * Какой пункт меню активен на странице. Карточка турнира (/t/…) — часть раздела «Старты».
+ * -1 — страница вне меню.
+ */
+export function navIndex(routeId: string | null | undefined): number {
+	if (!routeId) return -1;
+	return nav.findLastIndex((item) =>
+		item.href === '/' ? routeId === '/' || routeId.startsWith('/t/') : routeId.startsWith(item.href)
+	);
+}

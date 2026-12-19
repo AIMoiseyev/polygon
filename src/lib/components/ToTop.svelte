@@ -100,7 +100,12 @@
 	.to-top:hover :global(svg) {
 		transform: translateY(-2px);
 	}
+	/* Карточка турнира: на телефоне снизу панель записи — поднимаемся над ней */
+	:global(body:has(.cta-bar)) .to-top {
+		bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 64px + var(--sp-3));
+	}
 	@media (min-width: 720px) {
+		:global(body:has(.cta-bar)) .to-top,
 		.to-top {
 			right: var(--sp-5);
 			bottom: var(--sp-5);

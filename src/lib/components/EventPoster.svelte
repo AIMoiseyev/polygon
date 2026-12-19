@@ -1,5 +1,6 @@
 <script lang="ts">
 	/** Карточка афиши: постер, дата плашкой как стартовый номер, главное под постером. */
+	import { resolve } from '$app/paths';
 	import { dayOfMonth, daysUntil, regStatus, shortDate, sportColor, thumbUrl, type EventSummary } from '#lib/events.ts';
 
 	let { event: e, day }: { event: EventSummary; day: string } = $props();
@@ -8,11 +9,11 @@
 	const left = $derived(e.regDeadline ? daysUntil(e.regDeadline, day) : null);
 	const img = $derived(thumbUrl(e.image, 480));
 	const sameMonth = $derived(e.start.slice(0, 7) === e.end.slice(0, 7));
-	const href = $derived(`https://turniry.thepolygon.ru/t/${e.id}/`);
+	const href = $derived(resolve('/t/[id]', { id: e.id }));
 </script>
 
-<a class="poster press" {href} target="_blank" rel="noopener" style:--mark={sportColor(e.sport)}>
-	<span class="art">
+<a class="poster press" {href} style:--mark={sportColor(e.sport)}>
+	<span class="art" data-thumb={e.id}>
 		{#if img}
 			<img src={img} alt="" width="240" height="240" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 		{:else}

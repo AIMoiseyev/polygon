@@ -1,5 +1,6 @@
 <script lang="ts">
 	/** «Успейте записаться»: турниры, где запись закрывается в ближайший месяц. Крупно — сколько дней осталось. */
+	import { resolve } from '$app/paths';
 	import { daysUntil, plural, shortDate, thumbUrl, type EventSummary } from '#lib/events.ts';
 
 	let { events, day, windowDays = 30 }: { events: EventSummary[]; day: string; windowDays?: number } =
@@ -20,14 +21,14 @@
 		<ul>
 			{#each soon as { e, left } (e.id)}
 				<li data-vt="ev" style:--vt="dl-{e.id}">
-					<a class="card press" href="https://turniry.thepolygon.ru/t/{e.id}/" target="_blank" rel="noopener" class:hot={left <= 7}>
+					<a class="card press" href={resolve('/t/[id]', { id: e.id })} class:hot={left <= 7}>
 						<span class="left">
 							<b class:word={left === 0}>{left === 0 ? 'Сегодня' : left}</b>
 							<small>{left === 0 ? 'последний день записи' : `${plural(left, ['день', 'дня', 'дней'])} до конца записи`}</small>
 						</span>
 						<span class="info">
 							{#if thumbUrl(e.image, 80)}
-								<img src={thumbUrl(e.image, 80)} alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+								<img data-thumb={e.id} src={thumbUrl(e.image, 80)} alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 							{/if}
 							<span>
 								<span class="name">{e.name}</span>

@@ -37,6 +37,23 @@
 :root[data-nav-dir='deeper'] {
 	--vt-up: 1;
 }
+/* Из карточки обратно в список — в обратную сторону */
+:root[data-nav-dir='shallower'] {
+	--vt-up: -1;
+}
+
+/* Миниатюра из списка «вырастает» в афишу карточки и обратно */
+::view-transition-group(poster) {
+	z-index: 3;
+	animation-duration: 420ms;
+	animation-timing-function: var(--ease-out);
+}
+::view-transition-old(poster),
+::view-transition-new(poster) {
+	height: 100%;
+	object-fit: cover;
+	animation-duration: 420ms;
+}
 
 /* Индикатор активного пункта плавно переезжает между пунктами меню */
 ::view-transition-group(tab-indicator),
