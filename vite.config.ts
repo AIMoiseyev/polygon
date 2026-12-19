@@ -5,7 +5,8 @@ import { defineConfig } from 'vite';
 // BASE_PATH задаётся в GitHub Actions (/имя-репозитория). Локально — пусто.
 const base = (process.env.BASE_PATH ?? '') as '' | `/${string}`;
 // Адрес сайта — для абсолютных ссылок в превью (og:url, og:image) и разметке для поисковиков.
-const origin = process.env.SITE_ORIGIN ?? 'http://localhost:4173';
+// new URL().origin приводит хост к нижнему регистру (имя владельца на GitHub — с заглавными)
+const origin = new URL(process.env.SITE_ORIGIN ?? 'http://localhost:4173').origin;
 
 export default defineConfig({
 	plugins: [
