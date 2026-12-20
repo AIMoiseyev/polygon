@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { nav, navIndex } from '#lib/config/site.ts';
 	import Icon from './Icon.svelte';
+	import NavBadge from './NavBadge.svelte';
 
 	const activeIndex = $derived(navIndex(page.route.id));
 	const isActive = (href: string) => activeIndex >= 0 && nav[activeIndex].href === href;
@@ -14,7 +15,7 @@
 	{/if}
 	{#each nav as item (item.href)}
 		<a class="press" href={resolve(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
-			<Icon name={item.icon} size={22} />
+			<span class="ico"><Icon name={item.icon} size={22} /><NavBadge href={item.href} /></span>
 			<span>{item.label}</span>
 		</a>
 	{/each}
@@ -66,6 +67,15 @@
 		transition:
 			opacity var(--dur-base),
 			transform var(--dur-fast) var(--ease-out);
+	}
+	.ico {
+		position: relative;
+		display: grid;
+	}
+	.ico > :global(.badge) {
+		position: absolute;
+		top: -5px;
+		left: 14px;
 	}
 	a[aria-current='page'] {
 		opacity: 1;

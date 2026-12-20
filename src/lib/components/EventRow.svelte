@@ -14,6 +14,7 @@
 	} from '#lib/events.ts';
 	import { resolve } from '$app/paths';
 	import { eventImage } from '#lib/images.ts';
+	import SaveButton from './SaveButton.svelte';
 
 	let { event: e, day, ongoing = false }: { event: EventSummary; day: string; ongoing?: boolean } = $props();
 
@@ -24,6 +25,8 @@
 	const href = $derived(resolve('/t/[id]', { id: e.id }));
 </script>
 
+<!-- Закладка — рядом со ссылкой, а не внутри: кнопку нельзя вкладывать в <a> -->
+<div class="item">
 <a class="row press" {href} style:--mark={sportColor(e.sport)}>
 	<span class="date" aria-hidden="true">
 		{#if ongoing}
@@ -61,8 +64,18 @@
 	</span>
 	<span class="visually-hidden">— {e.start}, {e.sport}</span>
 </a>
+<span class="save-slot"><SaveButton id={e.id} name={e.name} /></span>
+</div>
 
 <style>
+	.item {
+		position: relative;
+	}
+	.save-slot {
+		position: absolute;
+		top: var(--sp-1);
+		right: 0;
+	}
 	.row {
 		display: grid;
 		grid-template-columns: 2.5rem 48px minmax(0, 1fr);
@@ -72,7 +85,7 @@
 		column-gap: var(--sp-3);
 		row-gap: var(--sp-1);
 		align-items: start;
-		padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-2);
+		padding: var(--sp-3) 40px var(--sp-3) var(--sp-2);
 		border-left: 4px solid var(--mark);
 		text-decoration: none;
 		background: var(--paper);
@@ -196,6 +209,14 @@
 		}
 		.fact {
 			text-align: right;
+		}
+		.row {
+			padding-right: 48px;
+		}
+		.save-slot {
+			top: 50%;
+			right: var(--sp-1);
+			translate: 0 -50%;
 		}
 	}
 </style>

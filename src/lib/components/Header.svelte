@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { nav, navIndex } from '#lib/config/site.ts';
 	import Logo from './Logo.svelte';
+	import NavBadge from './NavBadge.svelte';
 
 	const active = $derived(navIndex(page.route.id));
 	const isActive = (href: string) => active >= 0 && nav[active].href === href;
@@ -14,7 +15,7 @@
 		<nav aria-label="Основная навигация">
 			{#each nav as item (item.href)}
 				<a href={resolve(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
-					{item.label}
+					{item.label}<NavBadge href={item.href} />
 					{#if isActive(item.href)}<span class="underline" aria-hidden="true"></span>{/if}
 				</a>
 			{/each}
@@ -54,6 +55,9 @@
 		text-transform: uppercase;
 		text-decoration: none;
 		transition: color var(--dur-fast);
+	}
+	nav a > :global(.badge) {
+		margin-left: 6px;
 	}
 	nav a:hover {
 		color: var(--red);

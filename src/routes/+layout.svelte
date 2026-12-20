@@ -10,6 +10,8 @@
 	import InstallBanner from '#lib/components/InstallBanner.svelte';
 	import InstallSheet from '#lib/components/InstallSheet.svelte';
 	import PwaToast from '#lib/components/PwaToast.svelte';
+	import Snackbar from '#lib/components/Snackbar.svelte';
+	import { favorites } from '#lib/favorites.svelte.ts';
 	import { site } from '#lib/config/site.ts';
 	import { pwa } from '#lib/pwa.svelte.ts';
 	import { onMount } from 'svelte';
@@ -17,7 +19,10 @@
 	let { children } = $props();
 
 	setupPageTransitions();
-	onMount(() => pwa.start());
+	onMount(() => {
+		pwa.start();
+		favorites.start();
+	});
 </script>
 
 <svelte:head>
@@ -39,6 +44,7 @@
 	</p>
 </footer>
 <PwaToast />
+<Snackbar />
 <InstallBanner />
 <InstallSheet />
 <ToTop />

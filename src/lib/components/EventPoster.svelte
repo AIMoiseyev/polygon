@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { dayOfMonth, daysUntil, regStatus, shortDate, sportColor, type EventSummary } from '#lib/events.ts';
 	import { eventImage } from '#lib/images.ts';
+	import SaveButton from './SaveButton.svelte';
 
 	let { event: e, day }: { event: EventSummary; day: string } = $props();
 
@@ -13,6 +14,7 @@
 	const href = $derived(resolve('/t/[id]', { id: e.id }));
 </script>
 
+<div class="item">
 <a class="poster press" {href} style:--mark={sportColor(e.sport)}>
 	<span class="art" data-thumb={e.id} style:background-color={img?.color}>
 		{#if img}
@@ -40,8 +42,20 @@
 	</span>
 	<span class="visually-hidden">— {e.start}, {e.sport}</span>
 </a>
+<span class="save-slot"><SaveButton id={e.id} name={e.name} variant="overlay" /></span>
+</div>
 
 <style>
+	.item {
+		position: relative;
+		height: 100%;
+	}
+	/* Закладка в правом верхнем углу афиши (под полосой вида спорта) */
+	.save-slot {
+		position: absolute;
+		top: calc(4px + var(--sp-2));
+		right: var(--sp-2);
+	}
 	.poster {
 		display: flex;
 		flex-direction: column;

@@ -23,6 +23,7 @@
 	import EventRow from '#lib/components/EventRow.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import RichText from '#lib/components/RichText.svelte';
+	import SaveButton from '#lib/components/SaveButton.svelte';
 
 	let { data } = $props();
 
@@ -81,6 +82,7 @@
 </svelte:head>
 
 {#snippet actions()}
+	<SaveButton id={e.id} name={e.name} variant="labeled" />
 	<a class="ghost press" href={resolve('/t/[id]/event.ics', { id: e.id })} data-sveltekit-reload>
 		<Icon name="calendar" size={18} />В календарь
 	</a>
@@ -401,11 +403,22 @@
 		background: var(--gray);
 		font-size: var(--fs-sm);
 	}
+	/* Телефон: три кнопки в ряд — значок над подписью, чтобы всё влезло */
 	.mobile-actions {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(3, 1fr);
 		gap: var(--sp-2);
 		margin-top: var(--sp-4);
+	}
+	.mobile-actions > :global(*) {
+		flex-direction: column;
+		gap: 2px;
+		height: 56px;
+		padding: 0 4px;
+		font-size: 12px;
+	}
+	.mobile-actions > :global(*) > :global(svg) {
+		flex: none; /* в колонке значок иначе сжимается */
 	}
 	.about {
 		margin-top: var(--sp-6);
@@ -563,6 +576,9 @@
 		}
 		.row-actions .ghost {
 			padding: 0 var(--sp-2);
+		}
+		.row-actions > :global(.save) {
+			grid-column: 1 / -1;
 		}
 		.facts > div {
 			grid-template-columns: 9rem 1fr;
