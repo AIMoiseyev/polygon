@@ -7,6 +7,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { site } from '#lib/config/site.ts';
+	import { features } from '#lib/config/features.ts';
 	import { sportColor } from '#lib/events.ts';
 	import { eventImage } from '#lib/images.ts';
 	import {
@@ -193,6 +194,13 @@
 			</dl>
 
 			<div class="mobile-actions">{@render actions()}</div>
+
+			{#if features.organizerStats}
+				<a class="org press" href="{resolve('/organizers')}/?t={e.id}">
+					<span><b>Это ваш турнир?</b> Посмотрите, сколько атлетов его видят и переходят к записи.</span>
+					<span class="org-go">Отчёт<Icon name="arrow" size={18} /></span>
+				</a>
+			{/if}
 
 			{#if blocks.length}
 				<section class="about" aria-labelledby="about-title">
@@ -389,6 +397,42 @@
 		color: var(--ink);
 		text-decoration-color: var(--red);
 		text-underline-offset: 3px;
+	}
+	/* Вход для организатора: заметно, но не спорит с кнопкой записи */
+	.org {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-3);
+		margin-top: var(--sp-5);
+		padding: var(--sp-3) var(--sp-4);
+		border-left: 4px solid var(--ink);
+		background: var(--gray);
+		color: var(--text);
+		font-size: var(--fs-sm);
+		line-height: 1.4;
+		text-decoration: none;
+		transition: background-color var(--dur-fast);
+	}
+	.org b {
+		color: var(--ink);
+	}
+	.org:hover {
+		background: #ececec;
+	}
+	.org-go {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		flex: none;
+		color: var(--ink);
+		font-weight: 700;
+	}
+	.org-go :global(svg) {
+		transition: transform var(--dur-fast) var(--ease-out);
+	}
+	.org:hover .org-go :global(svg) {
+		transform: translateX(3px);
 	}
 	.deadline dd {
 		color: var(--red);

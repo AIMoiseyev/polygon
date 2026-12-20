@@ -22,6 +22,7 @@
 	import FilterPanel from '#lib/components/FilterPanel.svelte';
 	import FilterSheet from '#lib/components/FilterSheet.svelte';
 	import Chips from '#lib/components/Chips.svelte';
+	import OrganizerNote from '#lib/components/OrganizerNote.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { eventVt } from '#lib/motion/view-change.ts';
 
@@ -37,6 +38,8 @@
 	const abroad = $derived(filtered.filter(isAbroad));
 	const groups = $derived(buildTimeline(home, data.day));
 	const counts = $derived(monthCounts(home));
+	// Строка «Организаторам» — после второго месяца (если месяцев меньше — после последней группы)
+	const noteAfter = $derived(groups.filter((g) => g.kind === 'month')[1]?.id ?? groups.at(-1)?.id);
 	const sportCounts = $derived(
 		Object.fromEntries(SPORTS.map((s) => [s.slug, facetCount(data.events, feed.filters, 'sport', s.slug)]))
 	);
@@ -116,6 +119,8 @@
 
 		{#each groups as group (group.id)}
 			<EventGroup {group} day={data.day} view={feed.view} limit={feed.view === 'poster' ? 7 : 6} />
+			<!-- Организаторам — одна строка после второго месяца; при поиске и фильтрах не мешаем -->
+			{#if group.id === noteAfter && !active && features.organizerStats}<OrganizerNote />{/if}
 		{/each}
 
 		{#if !filtered.length}

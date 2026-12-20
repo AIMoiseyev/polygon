@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { nav, navIndex } from '#lib/config/site.ts';
+	import { features } from '#lib/config/features.ts';
 	import Logo from './Logo.svelte';
 	import NavBadge from './NavBadge.svelte';
 
@@ -19,6 +20,10 @@
 					{#if isActive(item.href)}<span class="underline" aria-hidden="true"></span>{/if}
 				</a>
 			{/each}
+			<!-- Вторая аудитория — тише основного меню -->
+			{#if features.organizerStats}
+				<a class="aside" href={resolve('/organizers')} aria-current={page.route.id === '/organizers' ? 'page' : undefined}>Организаторам</a>
+			{/if}
 		</nav>
 	</div>
 </header>
@@ -55,6 +60,23 @@
 		text-transform: uppercase;
 		text-decoration: none;
 		transition: color var(--dur-fast);
+	}
+	nav .aside {
+		margin-left: var(--sp-2);
+		padding-left: var(--sp-5);
+		border-left: var(--rule-thin);
+		align-self: center;
+		height: 20px;
+		font-family: var(--font-body);
+		font-size: var(--fs-sm);
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: none;
+		color: var(--muted);
+	}
+	nav .aside[aria-current='page'] {
+		color: var(--ink);
+		font-weight: 700;
 	}
 	nav a > :global(.badge) {
 		margin-left: 6px;

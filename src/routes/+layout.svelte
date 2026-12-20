@@ -16,6 +16,8 @@
 	import { plan } from '#lib/plan.svelte.ts';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { site } from '#lib/config/site.ts';
+	import { features } from '#lib/config/features.ts';
+	import { resolve } from '$app/paths';
 	import { pwa } from '#lib/pwa.svelte.ts';
 	import { onMount } from 'svelte';
 
@@ -46,6 +48,7 @@
 		{#if pwa.canInstall}
 			<button type="button" class="install" onclick={() => pwa.install()}>Установить приложение</button>
 		{/if}
+		{#if features.organizerStats}<a href={resolve('/organizers')}>Организаторам</a>{/if}
 		<a href={site.links.original} rel="noopener">thepolygon.ru ↗</a>
 	</p>
 </footer>
