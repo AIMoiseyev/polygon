@@ -13,6 +13,7 @@
 	import Snackbar from '#lib/components/Snackbar.svelte';
 	import { favorites } from '#lib/favorites.svelte.ts';
 	import { recent } from '#lib/recent.svelte.ts';
+	import { plan } from '#lib/plan.svelte.ts';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { site } from '#lib/config/site.ts';
 	import { pwa } from '#lib/pwa.svelte.ts';
@@ -25,6 +26,7 @@
 		pwa.start();
 		favorites.start();
 		recent.start();
+		plan.start();
 		auth.start(); // Supabase грузится, только если человек уже входил
 	});
 </script>

@@ -24,6 +24,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import RichText from '#lib/components/RichText.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
+	import GoingButton from '#lib/components/GoingButton.svelte';
 	import { recent } from '#lib/recent.svelte.ts';
 	import { untrack } from 'svelte';
 
@@ -90,6 +91,7 @@
 
 {#snippet actions()}
 	<SaveButton id={e.id} name={e.name} variant="labeled" />
+	<GoingButton id={e.id} past={e.end < data.day} />
 	<a class="ghost press" href={resolve('/t/[id]/event.ics', { id: e.id })} data-sveltekit-reload>
 		<Icon name="calendar" size={18} />В календарь
 	</a>
@@ -410,22 +412,22 @@
 		background: var(--gray);
 		font-size: var(--fs-sm);
 	}
-	/* Телефон: три кнопки в ряд — значок над подписью, чтобы всё влезло */
+	/* Телефон: кнопки сеткой 2×2 (без входа в Supabase «Я участвую» нет — тогда три) */
 	.mobile-actions {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: 1fr 1fr;
 		gap: var(--sp-2);
 		margin-top: var(--sp-4);
 	}
 	.mobile-actions > :global(*) {
-		flex-direction: column;
-		gap: 2px;
-		height: 56px;
-		padding: 0 4px;
-		font-size: 12px;
+		height: 44px;
+		padding: 0 6px;
 	}
-	.mobile-actions > :global(*) > :global(svg) {
-		flex: none; /* в колонке значок иначе сжимается */
+	.mobile-actions > :global(*) :global(svg) {
+		flex: none;
+	}
+	.mobile-actions > :global(:nth-child(3):last-child) {
+		grid-column: 1 / -1;
 	}
 	.about {
 		margin-top: var(--sp-6);
@@ -584,7 +586,7 @@
 		.row-actions .ghost {
 			padding: 0 var(--sp-2);
 		}
-		.row-actions > :global(.save) {
+		.row-actions > :global(:nth-child(3):last-child) {
 			grid-column: 1 / -1;
 		}
 		.facts > div {

@@ -1,9 +1,12 @@
 /**
  * Вход и сессия (Supabase Auth, email + пароль).
- * После входа избранное из браузера переезжает в аккаунт и дальше синхронизируется (favorites.svelte.ts).
+ * После входа избранное из браузера переезжает в аккаунт и дальше синхронизируется (favorites.svelte.ts),
+ * подтягиваются план сезона (plan.svelte.ts) и профиль атлета (profile.svelte.ts).
  */
 import type { Session, User } from '@supabase/supabase-js';
 import { favorites } from './favorites.svelte.ts';
+import { plan } from './plan.svelte.ts';
+import { profile } from './profile.svelte.ts';
 import { getSupabase, hasStoredSession, supabaseConfigured } from './supabase.ts';
 
 export interface Account {
@@ -43,13 +46,20 @@ class Auth {
 			sb.auth.onAuthStateChange((event, session) => {
 				// Внутри обработчика нельзя ждать другие вызовы Supabase — откладываем
 				setTimeout(() => {
-					if (event === 'SIGNED_OUT') favorites.detach({ clear: true });
+					if (event === 'SIGNED_OUT') {
+						favorites.detach({ clear: true });
+						plan.detach();
+						profile.detach();
+					}
 					this.#apply(session);
 				});
 			});
 			// Вернулись во вкладку (или в приложение) — подтягиваем изменения с других устройств
 			document.addEventListener('visibilitychange', () => {
-				if (document.visibilityState === 'visible' && this.user) favorites.pull();
+				if (document.visibilityState === 'visible' && this.user) {
+					favorites.pull();
+					plan.pull();
+				}
 			});
 		})()
 			.catch(() => {
@@ -93,7 +103,11 @@ class Auth {
 	#apply(session: Session | null) {
 		const prev = this.user?.id;
 		this.user = session ? toAccount(session.user) : null;
-		if (session && prev !== session.user.id) favorites.attach(session.user.id);
+		if (session && prev !== session.user.id) {
+			favorites.attach(session.user.id);
+			plan.attach(session.user.id);
+			profile.attach(session.user.id);
+		}
 	}
 }
 

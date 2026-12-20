@@ -1,20 +1,44 @@
 <script lang="ts">
 	/**
 	 * Кабинет. Не вошли — форма входа/регистрации и зачем это нужно.
-	 * Вошли — аккаунт, состояние синхронизации избранного, выход. Профиль атлета и план сезона — шаг 9.
+	 * Вошли — «Мои старты» (план сезона), «Подходит вам», профиль атлета, избранное, выход.
 	 */
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { resolve } from '$app/paths';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { favorites } from '#lib/favorites.svelte.ts';
-	import { plural } from '#lib/events.ts';
+	import { plural, today, type EventSummary } from '#lib/events.ts';
+	import { cityOptions } from '#lib/filters.ts';
+	import { loadAllEvents } from '#lib/all-events.ts';
 	import AuthForm from '#lib/components/AuthForm.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import SeasonPlan from '#lib/components/SeasonPlan.svelte';
+	import Suggested from '#lib/components/Suggested.svelte';
+	import ProfileForm from '#lib/components/ProfileForm.svelte';
+
+	const day = today();
+	let all = $state<Map<string, EventSummary> | null>(null);
+	let reduce = $state(false);
 
 	onMount(() => {
+		reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		auth.connect();
 	});
+
+	// Турниры нужны только вошедшему: план сезона и подборка
+	$effect(() => {
+		if (auth.user && !all) loadAllEvents().then((m) => (all = m), () => {});
+	});
+
+	// Подсказки для поля «Город»: где больше предстоящих стартов
+	const cities = $derived(
+		all
+			? cityOptions([...all.values()].filter((e) => e.end >= day && !e.online))
+					.slice(0, 40)
+					.map((c) => c.label)
+			: []
+	);
 
 	let leaving = $state(false);
 	async function signOut() {
@@ -55,26 +79,33 @@
 				</div>
 			</div>
 
-			<dl class="facts">
-				<div>
-					<dt>Избранное</dt>
-					<dd>
-						<a href={resolve('/favorites')}>{favorites.count} {plural(favorites.count, ['старт', 'старта', 'стартов'])}</a>
-						<small class="sync" data-state={favorites.sync}>
-							{#if favorites.sync === 'synced'}<Icon name="check" size={14} />{/if}{syncText}
-						</small>
-					</dd>
+			<div class="cols">
+				<div class="main">
+					<SeasonPlan {all} {day} {reduce} />
+					<Suggested {all} {day} />
 				</div>
-				<div>
-					<dt>Профиль атлета</dt>
-					<dd class="soon">Город, уровень, клуб и «Мои старты» — в следующем шаге</dd>
-				</div>
-			</dl>
 
-			<button type="button" class="out press" onclick={signOut} disabled={leaving}>
-				{leaving ? 'Выходим…' : 'Выйти'}
-			</button>
-			<p class="fine">После выхода избранное останется в аккаунте, а с этого устройства уберётся.</p>
+				<div class="side">
+					<ProfileForm {cities} />
+
+					<dl class="facts">
+						<div>
+							<dt>Избранное</dt>
+							<dd>
+								<a href={resolve('/favorites')}>{favorites.count} {plural(favorites.count, ['старт', 'старта', 'стартов'])}</a>
+								<small class="sync" data-state={favorites.sync}>
+									{#if favorites.sync === 'synced'}<Icon name="check" size={14} />{/if}{syncText}
+								</small>
+							</dd>
+						</div>
+					</dl>
+
+					<button type="button" class="out press" onclick={signOut} disabled={leaving}>
+						{leaving ? 'Выходим…' : 'Выйти'}
+					</button>
+					<p class="fine">После выхода избранное и план сезона останутся в аккаунте, а с этого устройства уберутся.</p>
+				</div>
+			</div>
 		</div>
 	{:else}
 		<div class="guest" in:fade={{ duration: 200 }}>
@@ -89,7 +120,8 @@
 			<ul class="perks">
 				<li>Избранное с телефона — и на компьютере</li>
 				<li>Сохранённое не пропадёт при смене браузера</li>
-				<li>Скоро: план сезона и старты под ваш уровень</li>
+				<li>План сезона: «Я участвую» и отсчёт дней до старта</li>
+				<li>Старты под ваш город и уровень</li>
 			</ul>
 		</div>
 	{/if}
@@ -187,9 +219,23 @@
 		color: var(--muted);
 		font-size: var(--fs-sm);
 	}
+	.cols {
+		display: grid;
+		gap: var(--sp-6);
+		margin-top: var(--sp-5);
+	}
+	.main,
+	.side {
+		display: grid;
+		gap: var(--sp-6);
+		align-content: start;
+		min-width: 0;
+	}
+	.side {
+		gap: 0;
+	}
 	.facts {
 		margin: var(--sp-5) 0 0;
-		max-width: 640px;
 	}
 	.facts > div {
 		display: grid;
@@ -224,10 +270,6 @@
 	.sync[data-state='error'] {
 		color: var(--red-dark);
 	}
-	.soon {
-		font-weight: 400;
-		color: var(--muted);
-	}
 	.out {
 		margin-top: var(--sp-5);
 		height: 44px;
@@ -241,6 +283,16 @@
 		margin-top: var(--sp-2);
 		font-size: var(--fs-sm);
 		color: var(--muted);
+	}
+	@media (min-width: 900px) {
+		.cols {
+			grid-template-columns: minmax(0, 1fr) 340px;
+			gap: var(--sp-7);
+		}
+		.side {
+			position: sticky;
+			top: calc(var(--header-h) + var(--sp-5));
+		}
 	}
 	@media (min-width: 720px) {
 		.guest {
