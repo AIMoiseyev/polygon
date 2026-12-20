@@ -104,6 +104,10 @@
 	:global(body:has(.cta-bar)) .to-top {
 		bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 64px + var(--sp-3));
 	}
+	/* Плашка установки на главной — тоже поднимаемся */
+	:global(body:has(.install-bar)) .to-top {
+		bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--install-h) + var(--sp-3) * 2);
+	}
 	@media (min-width: 720px) {
 		:global(body:has(.cta-bar)) .to-top,
 		.to-top {
@@ -111,6 +115,11 @@
 			bottom: var(--sp-5);
 			width: 48px;
 			height: 48px;
+		}
+	}
+	@media (min-width: 720px) {
+		:global(body:has(.install-bar)) .to-top {
+			bottom: calc(var(--sp-5) + var(--install-h) + var(--sp-3));
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

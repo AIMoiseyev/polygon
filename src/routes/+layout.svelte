@@ -7,11 +7,17 @@
 	import Header from '#lib/components/Header.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import ToTop from '#lib/components/ToTop.svelte';
+	import InstallBanner from '#lib/components/InstallBanner.svelte';
+	import InstallSheet from '#lib/components/InstallSheet.svelte';
+	import PwaToast from '#lib/components/PwaToast.svelte';
 	import { site } from '#lib/config/site.ts';
+	import { pwa } from '#lib/pwa.svelte.ts';
+	import { onMount } from 'svelte';
 
 	let { children } = $props();
 
 	setupPageTransitions();
+	onMount(() => pwa.start());
 </script>
 
 <svelte:head>
@@ -25,8 +31,16 @@
 </main>
 <footer class="wrap footer">
 	<p>{site.demoNote}. Данные о турнирах — из открытого календаря «Полигона».</p>
-	<p><a href={site.links.original} rel="noopener">thepolygon.ru ↗</a></p>
+	<p class="links">
+		{#if pwa.canInstall}
+			<button type="button" class="install" onclick={() => pwa.install()}>Установить приложение</button>
+		{/if}
+		<a href={site.links.original} rel="noopener">thepolygon.ru ↗</a>
+	</p>
 </footer>
+<PwaToast />
+<InstallBanner />
+<InstallSheet />
 <ToTop />
 <TabBar />
 
@@ -45,6 +59,21 @@
 		border-top: var(--rule-bold);
 		font-size: var(--fs-sm);
 		color: var(--muted);
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sp-4);
+	}
+	.install {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		font-weight: 700;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 	@media (min-width: 720px) {
 		.footer {

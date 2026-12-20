@@ -16,6 +16,11 @@
 		filter: 'M4 6h16M7 12h10M10 18h4',
 		grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
 		rows: 'M4 5h16v4H4zM4 15h16v4H4z',
+		'ios-share': 'M12 3v12M8 7l4-4 4 4M8 11H5v10h14V11h-3',
+		'add-square': 'M4 4h16v16H4zM12 8v8M8 12h8',
+		download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+		offline: 'M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 12.6a10 10 0 0 1 5-2.5M19 12.6a10 10 0 0 0-2.4-1.8M2 8.8a15 15 0 0 1 4.3-2.6M22 8.8A15 15 0 0 0 11 5M12 20h.01',
+		refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
 		pin: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'
 	} as const;
 	export type IconName = keyof typeof paths;
