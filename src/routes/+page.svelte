@@ -16,6 +16,7 @@
 	import EventPoster from '#lib/components/EventPoster.svelte';
 	import SeasonRibbon from '#lib/components/SeasonRibbon.svelte';
 	import DeadlineStrip from '#lib/components/DeadlineStrip.svelte';
+	import RecentStrip from '#lib/components/RecentStrip.svelte';
 	import SearchBox from '#lib/components/SearchBox.svelte';
 	import ViewToggle from '#lib/components/ViewToggle.svelte';
 	import FilterPanel from '#lib/components/FilterPanel.svelte';
@@ -106,6 +107,11 @@
 
 		{#if features.deadlineStrip}
 			<DeadlineStrip events={filtered} day={data.day} />
+		{/if}
+
+		<!-- С фильтрами и поиском лента не нужна: человек ищет конкретное -->
+		{#if !active}
+			<RecentStrip events={data.events} day={data.day} />
 		{/if}
 
 		{#each groups as group (group.id)}

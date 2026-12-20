@@ -24,10 +24,17 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import RichText from '#lib/components/RichText.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
+	import { recent } from '#lib/recent.svelte.ts';
+	import { untrack } from 'svelte';
 
 	let { data } = $props();
 
 	const e = $derived(data.event);
+	// Открыли карточку — турнир попадает в «Вы смотрели» на главной (и при переходе к похожему тоже)
+	$effect(() => {
+		const opened = e;
+		untrack(() => recent.add(opened)); // сам список не отслеживаем — иначе эффект зациклится
+	});
 	const status = $derived(startStatus(e, data.day));
 	const cta = $derived(ctaFor(e, data.day));
 	const blocks = $derived(descriptionBlocks(e.description));

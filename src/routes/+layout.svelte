@@ -12,6 +12,7 @@
 	import PwaToast from '#lib/components/PwaToast.svelte';
 	import Snackbar from '#lib/components/Snackbar.svelte';
 	import { favorites } from '#lib/favorites.svelte.ts';
+	import { recent } from '#lib/recent.svelte.ts';
 	import { site } from '#lib/config/site.ts';
 	import { pwa } from '#lib/pwa.svelte.ts';
 	import { onMount } from 'svelte';
@@ -22,6 +23,7 @@
 	onMount(() => {
 		pwa.start();
 		favorites.start();
+		recent.start();
 	});
 </script>
 

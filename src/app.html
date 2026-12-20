@@ -15,6 +15,10 @@
 		<script>
 			// Chrome присылает событие установки очень рано — сохраняем, чтобы показать окно по своей кнопке
 			addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__installPrompt = e; });
+			// «Вы смотрели» на главной без фильтров: резервируем место заранее, чтобы лента не сдвигала страницу
+			try {
+				if (!location.search && JSON.parse(localStorage.getItem('polygon:recent') || '[]').length) document.documentElement.dataset.recent = '';
+			} catch {}
 		</script>
 		%sveltekit.head%
 	</head>
