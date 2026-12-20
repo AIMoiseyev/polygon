@@ -39,6 +39,8 @@ class Auth {
 			this.ready = true;
 			return Promise.resolve();
 		}
+		// Гость: форму можно показать сразу, Supabase догрузится, пока человек вводит почту
+		if (!hasStoredSession()) this.ready = true;
 		this.#connected ??= (async () => {
 			const sb = await getSupabase();
 			const { data } = await sb.auth.getSession();

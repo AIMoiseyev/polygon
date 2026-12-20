@@ -25,6 +25,7 @@
 	import OrganizerNote from '#lib/components/OrganizerNote.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { eventVt } from '#lib/motion/view-change.ts';
+	import { resolve } from '$app/paths';
 
 	let { data } = $props();
 
@@ -154,6 +155,11 @@
 				</ul>
 			</details>
 		{/if}
+
+		<a class="archive-link press" href={resolve('/archive')}>
+			<span><b>Прошедшие турниры</b> и таблицы результатов</span>
+			<Icon name="arrow" size={20} />
+		</a>
 	</div>
 </div>
 
@@ -210,9 +216,9 @@
 	.intro::after {
 		animation: stripes-in 900ms var(--ease-out) both;
 	}
+	/* Только сдвиг, без прозрачности: прозрачный текст браузер не считает отрисованным — LCP ждал бы конца анимации */
 	@keyframes rise {
 		from {
-			opacity: 0;
 			transform: translateY(12px);
 		}
 	}
@@ -348,6 +354,31 @@
 		color: var(--paper);
 		font-weight: 700;
 		cursor: pointer;
+	}
+	.archive-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sp-3);
+		margin-top: var(--sp-6);
+		padding: var(--sp-4) 0;
+		border-block: var(--rule-bold);
+		color: var(--text);
+		text-decoration: none;
+	}
+	.archive-link b {
+		font-family: var(--font-display);
+		font-size: var(--fs-lg);
+		font-weight: 600;
+		text-transform: uppercase;
+		color: var(--ink);
+	}
+	.archive-link :global(svg) {
+		flex: none;
+		transition: transform var(--dur-fast) var(--ease-out);
+	}
+	.archive-link:hover :global(svg) {
+		transform: translateX(3px);
 	}
 	.abroad ul.poster {
 		display: grid;

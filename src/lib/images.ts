@@ -15,6 +15,14 @@ export interface EventImage {
 	color: string | undefined;
 }
 
+/** srcset из своих копий всех размеров — браузер берёт ближайшую по размеру экрана. Без своих копий — null. */
+export function eventSrcset(e: WithImage): string | null {
+	if (!e.img) return null;
+	return (Object.keys(IMAGE_SIZES) as ImageSize[])
+		.map((size) => `${eventImage(e, size)!.src} ${IMAGE_SIZES[size]}w`)
+		.join(', ');
+}
+
 export function eventImage(e: WithImage, size: ImageSize): EventImage | null {
 	if (e.img) {
 		const path = `img/t/${e.id}-${e.img.v}-${size}.webp`;

@@ -4,6 +4,7 @@
 	import '#lib/styles/motion.css';
 	import { setupPageTransitions } from '#lib/motion/page-transitions.ts';
 	import oswaldCyr from '#lib/assets/fonts/oswald-cyr.woff2?url';
+	import serifCyr from '#lib/assets/fonts/ptserif-i-cyr.woff2?url';
 	import Header from '#lib/components/Header.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import ToTop from '#lib/components/ToTop.svelte';
@@ -34,7 +35,9 @@
 </script>
 
 <svelte:head>
+	<!-- Кириллица заголовков и курсива — на первом экране почти каждой страницы -->
 	<link rel="preload" href={oswaldCyr} as="font" type="font/woff2" crossorigin="anonymous" />
+	<link rel="preload" href={serifCyr} as="font" type="font/woff2" crossorigin="anonymous" />
 	<meta name="description" content={site.description} />
 </svelte:head>
 
@@ -48,6 +51,8 @@
 		{#if pwa.canInstall}
 			<button type="button" class="install" onclick={() => pwa.install()}>Установить приложение</button>
 		{/if}
+		<a href={resolve('/archive')}>Архив и результаты</a>
+		<a href={resolve('/before-after')}>Было и стало</a>
 		{#if features.organizerStats}<a href={resolve('/organizers')}>Организаторам</a>{/if}
 		<a href={site.links.original} rel="noopener">thepolygon.ru ↗</a>
 	</p>

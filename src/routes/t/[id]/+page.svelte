@@ -9,7 +9,7 @@
 	import { site } from '#lib/config/site.ts';
 	import { features } from '#lib/config/features.ts';
 	import { sportColor } from '#lib/events.ts';
-	import { eventImage } from '#lib/images.ts';
+	import { eventImage, eventSrcset } from '#lib/images.ts';
 	import {
 		cityLine,
 		ctaFor,
@@ -43,6 +43,7 @@
 	const place = $derived(placeLine(e));
 	const map = $derived(mapUrl(e));
 	const poster = $derived(eventImage(e, 'l'));
+	const posterSet = $derived(eventSrcset(e));
 	// Превью в мессенджерах: своя квадратная афиша по абсолютному адресу
 	const ogImage = $derived(poster ? new URL(poster.src, data.url).href : null);
 	const dates = $derived(datesWithYear(e));
@@ -122,7 +123,8 @@
 
 			<div class="poster" data-poster style:background-color={poster?.color}>
 				{#if poster}
-					<img src={poster.src} alt="Афиша: {e.name}" width="320" height="320" fetchpriority="high" referrerpolicy="no-referrer" />
+					<!-- Размер как в стилях .hero-inner: 112px на телефоне, 240 и 300 на компьютере -->
+					<img src={poster.src} srcset={posterSet} sizes="(min-width: 1100px) 300px, (min-width: 720px) 240px, 112px" alt="Афиша: {e.name}" width="320" height="320" fetchpriority="high" referrerpolicy="no-referrer" />
 				{:else}
 					<span class="empty" aria-hidden="true">{e.name.charAt(0)}</span>
 				{/if}

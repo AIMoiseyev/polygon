@@ -6,7 +6,7 @@
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import { sportColor, plural, type EventSummary } from '#lib/events.ts';
-	import { WEEKDAYS, dayLabel, monthWeeks } from '#lib/calendar.ts';
+	import { WEEKDAYS, monthGen, monthWeeks } from '#lib/calendar.ts';
 	import { plan } from '#lib/plan.svelte.ts';
 
 	let {
@@ -65,10 +65,10 @@
 								class:mine
 								disabled={!list.length}
 								aria-pressed={iso === selected}
-								aria-label="{dayLabel(iso)}{list.length ? `, ${list.length} ${plural(list.length, ['старт', 'старта', 'стартов'])}` : ', стартов нет'}{mine ? ', есть ваш старт' : ''}"
 								onclick={() => onselect(iso)}
 							>
-								<span class="num">{Number(iso.slice(8))}</span>
+								<!-- Имя кнопки для диктора = видимый текст + скрытые пояснения (число, месяц, сколько стартов) -->
+								<span class="num">{Number(iso.slice(8))}</span><span class="visually-hidden"> {monthGen(month)}, {list.length ? `${list.length} ${plural(list.length, ['старт', 'старта', 'стартов'])}` : 'стартов нет'}{mine ? ', есть ваш старт' : ''}{list.length ? ':' : ''}</span>
 								{#each list.slice(0, 3) as e (e.id)}
 									<span class="ev" class:own={plan.has(e.id)} style:--mark={sportColor(e.sport)}>{e.name}</span>
 								{/each}
@@ -139,7 +139,7 @@
 		background: #fafafa;
 	}
 	.past .ev {
-		opacity: 0.45;
+		filter: grayscale(0.6);
 	}
 	.num {
 		align-self: flex-start;
@@ -205,6 +205,10 @@
 		.sel .ev,
 		.has:hover .ev {
 			background: var(--paper);
+		}
+		.past .ev {
+			filter: none;
+			color: var(--muted);
 		}
 		.ev.own {
 			color: var(--red);
