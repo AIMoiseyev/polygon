@@ -7,7 +7,8 @@
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { site } from '#lib/config/site.ts';
-	import { sportColor, thumbUrl } from '#lib/events.ts';
+	import { sportColor } from '#lib/events.ts';
+	import { eventImage } from '#lib/images.ts';
 	import {
 		cityLine,
 		ctaFor,
@@ -31,7 +32,9 @@
 	const blocks = $derived(descriptionBlocks(e.description));
 	const place = $derived(placeLine(e));
 	const map = $derived(mapUrl(e));
-	const poster = $derived(thumbUrl(e.image, 640));
+	const poster = $derived(eventImage(e, 'l'));
+	// Превью в мессенджерах: своя квадратная афиша по абсолютному адресу
+	const ogImage = $derived(poster ? new URL(poster.src, data.url).href : null);
 	const dates = $derived(datesWithYear(e));
 	const title = $derived(`${e.name} — ${dates}, ${e.online ? 'онлайн' : e.city} | ${site.name}`);
 	const ld = $derived(`<script type="application/ld+json">${jsonLd(e, data.url)}<\/script>`);
@@ -72,7 +75,7 @@
 	<meta property="og:title" content={`${e.name} — ${dates}`} />
 	<meta property="og:description" content={excerpt(e.description)} />
 	<meta property="og:url" content={data.url} />
-	{#if e.image}<meta property="og:image" content={e.image} />{/if}
+	{#if ogImage}<meta property="og:image" content={ogImage} />{/if}
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -- JSON экранирован в jsonLd() -->
 	{@html ld}
 </svelte:head>
@@ -105,9 +108,9 @@
 		<div class="wrap hero-inner">
 			<a class="back" href={resolve('/')} onclick={back}><Icon name="back" size={18} />Все старты</a>
 
-			<div class="poster" data-poster>
+			<div class="poster" data-poster style:background-color={poster?.color}>
 				{#if poster}
-					<img src={poster} alt="Афиша: {e.name}" width="320" height="320" fetchpriority="high" referrerpolicy="no-referrer" />
+					<img src={poster.src} alt="Афиша: {e.name}" width="320" height="320" fetchpriority="high" referrerpolicy="no-referrer" />
 				{:else}
 					<span class="empty" aria-hidden="true">{e.name.charAt(0)}</span>
 				{/if}

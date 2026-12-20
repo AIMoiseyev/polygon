@@ -28,8 +28,20 @@ export interface PolygonEvent {
 	resultsUrl: string | null;
 	appUrl: string | null;
 	image: string | null;
+	/** Своя копия афиши (шаг 6): есть, если scripts/fetch-images.ts её скачал. */
+	img?: LocalImage | null;
 	description: string;
 }
+
+/** Своя афиша: v — версия файла (хэш адреса оригинала), color — основной цвет для фона до загрузки. */
+export interface LocalImage {
+	v: string;
+	color: string;
+}
+
+/** Размеры своих афиш (px, квадрат): s — строка списка, m — «Афиша», l — карточка турнира. */
+export const IMAGE_SIZES = { s: 160, m: 480, l: 640 } as const;
+export type ImageSize = keyof typeof IMAGE_SIZES;
 
 /** Облегчённая версия для списков: без длинных текстов. */
 export type EventSummary = Omit<PolygonEvent, 'description' | 'fee' | 'prizes'>;

@@ -9,17 +9,17 @@
 		regStatus,
 		shortDate,
 		sportColor,
-		thumbUrl,
 		weekdayShort,
 		type EventSummary
 	} from '#lib/events.ts';
 	import { resolve } from '$app/paths';
+	import { eventImage } from '#lib/images.ts';
 
 	let { event: e, day, ongoing = false }: { event: EventSummary; day: string; ongoing?: boolean } = $props();
 
 	const status = $derived(regStatus(e, day));
 	const left = $derived(e.regDeadline ? daysUntil(e.regDeadline, day) : null);
-	const thumb = $derived(thumbUrl(e.image));
+	const thumb = $derived(eventImage(e, 's'));
 	const multiDay = $derived(e.start !== e.end && e.start.slice(0, 7) === e.end.slice(0, 7));
 	const href = $derived(resolve('/t/[id]', { id: e.id }));
 </script>
@@ -35,7 +35,7 @@
 	</span>
 
 	{#if thumb}
-		<img class="thumb" data-thumb={e.id} src={thumb} alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+		<img class="thumb" data-thumb={e.id} src={thumb.src} style:background-color={thumb.color} alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 	{:else}
 		<span class="thumb empty" data-thumb={e.id} aria-hidden="true">{e.name.charAt(0)}</span>
 	{/if}

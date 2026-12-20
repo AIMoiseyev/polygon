@@ -6,3 +6,6 @@ node_modules
 .env.*
 !.env.example
 docs
+# Афиши (npm run images): генерируются при сборке, в Actions кэшируются
+/static/img
+/src/lib/data/images.json

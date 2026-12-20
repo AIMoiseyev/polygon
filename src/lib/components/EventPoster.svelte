@@ -1,21 +1,22 @@
 <script lang="ts">
 	/** Карточка афиши: постер, дата плашкой как стартовый номер, главное под постером. */
 	import { resolve } from '$app/paths';
-	import { dayOfMonth, daysUntil, regStatus, shortDate, sportColor, thumbUrl, type EventSummary } from '#lib/events.ts';
+	import { dayOfMonth, daysUntil, regStatus, shortDate, sportColor, type EventSummary } from '#lib/events.ts';
+	import { eventImage } from '#lib/images.ts';
 
 	let { event: e, day }: { event: EventSummary; day: string } = $props();
 
 	const status = $derived(regStatus(e, day));
 	const left = $derived(e.regDeadline ? daysUntil(e.regDeadline, day) : null);
-	const img = $derived(thumbUrl(e.image, 480));
+	const img = $derived(eventImage(e, 'm'));
 	const sameMonth = $derived(e.start.slice(0, 7) === e.end.slice(0, 7));
 	const href = $derived(resolve('/t/[id]', { id: e.id }));
 </script>
 
 <a class="poster press" {href} style:--mark={sportColor(e.sport)}>
-	<span class="art" data-thumb={e.id}>
+	<span class="art" data-thumb={e.id} style:background-color={img?.color}>
 		{#if img}
-			<img src={img} alt="" width="240" height="240" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+			<img src={img.src} alt="" width="240" height="240" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 		{:else}
 			<span class="empty" aria-hidden="true">{e.name.charAt(0)}</span>
 		{/if}

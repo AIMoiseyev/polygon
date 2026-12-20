@@ -4,7 +4,8 @@
  * - Код и стили (_app/immutable) и файлы из static/ кладём в кэш при установке — они не меняются.
  * - Страницы и их данные (__data.json): сначала сеть, при неудаче — сохранённая копия.
  *   Так главная и все открытые раньше карточки работают офлайн, а онлайн всегда свежие.
- * - Афиши с CDN: сначала кэш (ограничен по количеству).
+ * - Афиши (свои из static/img и запасные с CDN): сначала кэш, ограничен по количеству.
+ *   Свои афиши не скачиваются при установке — их 1200 файлов, сохраняются по мере просмотра.
  * - Нет сети и нет копии страницы — показываем offline.html.
  *
  * Новая версия не включается сама: страница показывает «Есть обновление»,
@@ -19,6 +20,7 @@ const PAGES = `pages-${version}`;
 const IMAGES = 'images-v1'; // афиши не зависят от версии сайта — переживают обновления
 const IMAGES_MAX = 150;
 const IMAGE_HOSTS = ['tildacdn.com', 'googleusercontent.com', 'drive.google.com'];
+const IMAGE_DIR = 'img/';
 
 /** Адрес относительно корня сайта (учитывает base path, например /polygon/). */
 const scope = new URL(self.registration.scope);
@@ -32,7 +34,7 @@ self.addEventListener('install', (event) => {
 	if (dev) return;
 	event.waitUntil(
 		(async () => {
-			const files = [...immutable, ...assets].map((f) => url(f.path));
+			const files = [...immutable, ...assets.filter((f) => !f.path.startsWith(IMAGE_DIR))].map((f) => url(f.path));
 			await (await caches.open(STATIC)).addAll(files);
 			await (await caches.open(PAGES)).addAll(SHELL);
 		})()
@@ -61,7 +63,8 @@ self.addEventListener('fetch', (event) => {
 
 	if (target.origin === scope.origin) {
 		if (!target.pathname.startsWith(scope.pathname)) return;
-		event.respondWith(sameOrigin(request, target));
+		const own = target.pathname.startsWith(scope.pathname + IMAGE_DIR);
+		event.respondWith(own ? image(request) : sameOrigin(request, target));
 	} else if (request.destination === 'image' && IMAGE_HOSTS.some((h) => target.hostname.endsWith(h))) {
 		event.respondWith(image(request));
 	}

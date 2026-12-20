@@ -3,8 +3,8 @@
 	import { site } from '#lib/config/site.ts';
 </script>
 
-<a class="logo" href={resolve('/')} aria-label="{site.name} — на главную">
-	<img src={asset('brand/logo.svg')} alt="" width="123" height="44" />
+<a class="logo" href={resolve('/')}>
+	<img src={asset('brand/logo.svg')} alt={site.name} width="123" height="44" />
 	<small>{site.tagline}</small>
 </a>
 

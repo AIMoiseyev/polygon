@@ -5,7 +5,13 @@
 import raw from '#lib/data/events.json';
 import { isUpcoming, toSummary, today, type PolygonEvent } from '#lib/events.ts';
 
-export const allEvents = raw as PolygonEvent[];
+import type { LocalImage } from '#lib/events.ts';
+
+// Файл создаёт npm run images; если его нет (не запускали) — афиши берутся с CDN
+const imageFiles = import.meta.glob<Record<string, LocalImage>>('../data/images.json', { eager: true, import: 'default' });
+const images = Object.values(imageFiles)[0] ?? {};
+
+export const allEvents = (raw as PolygonEvent[]).map((e) => ({ ...e, img: images[e.id] ?? null }));
 
 export const getEvent = (id: string) => allEvents.find((e) => e.id === id);
 

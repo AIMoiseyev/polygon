@@ -1,7 +1,8 @@
 <script lang="ts">
 	/** «Успейте записаться»: турниры, где запись закрывается в ближайший месяц. Крупно — сколько дней осталось. */
 	import { resolve } from '$app/paths';
-	import { daysUntil, plural, shortDate, thumbUrl, type EventSummary } from '#lib/events.ts';
+	import { daysUntil, plural, shortDate, type EventSummary } from '#lib/events.ts';
+	import { eventImage } from '#lib/images.ts';
 
 	let { events, day, windowDays = 30 }: { events: EventSummary[]; day: string; windowDays?: number } =
 		$props();
@@ -20,6 +21,7 @@
 		<h2 id="deadline-title">Успейте записаться</h2>
 		<ul>
 			{#each soon as { e, left } (e.id)}
+				{@const thumb = eventImage(e, 's')}
 				<li data-vt="ev" style:--vt="dl-{e.id}">
 					<a class="card press" href={resolve('/t/[id]', { id: e.id })} class:hot={left <= 7}>
 						<span class="left">
@@ -27,8 +29,8 @@
 							<small>{left === 0 ? 'последний день записи' : `${plural(left, ['день', 'дня', 'дней'])} до конца записи`}</small>
 						</span>
 						<span class="info">
-							{#if thumbUrl(e.image, 80)}
-								<img data-thumb={e.id} src={thumbUrl(e.image, 80)} alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+							{#if thumb}
+								<img data-thumb={e.id} src={thumb.src} style:background-color={thumb.color} alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
 							{/if}
 							<span>
 								<span class="name">{e.name}</span>

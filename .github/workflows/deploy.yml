@@ -28,6 +28,16 @@ jobs:
       - run: npm ci
       - name: Свежие турниры из таблицы «Полигона»
         run: npm run fetch
+      # Афиши храним между сборками: скачиваются только новые и изменённые
+      - uses: actions/cache@v6
+        with:
+          path: |
+            static/img
+            src/lib/data/images.json
+          key: posters-${{ hashFiles('src/lib/data/events.json') }}
+          restore-keys: posters-
+      - name: Афиши турниров → WebP
+        run: npm run images
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}

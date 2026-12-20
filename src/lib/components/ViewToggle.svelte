@@ -11,7 +11,7 @@
 <div class="toggle" role="radiogroup" aria-label="Вид" data-view={view}>
 	<span class="thumb" aria-hidden="true"></span>
 	{#each views as v (v.value)}
-		<button type="button" role="radio" aria-checked={view === v.value} onclick={() => onchange(v.value)}>
+		<button type="button" role="radio" aria-checked={view === v.value} aria-label={v.label} onclick={() => onchange(v.value)}>
 			<Icon name={v.icon} size={18} /><span class="text">{v.label}</span>
 		</button>
 	{/each}
