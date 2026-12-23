@@ -49,10 +49,10 @@
 		<a class="go press" href={resolve('/')}>Открыть календарь<Icon name="arrow" size={18} /></a>
 	</section>
 
-	<p class="method">
+	<!-- <p class="method">
 		Как мерили. Было — аудит {auditDate.before}: Google PageSpeed Insights по thepolygon.ru и turniry.thepolygon.ru (лабораторные замеры Lighthouse), положение кнопки — на телефоне с экраном высотой 844 px.
 		Стало — Lighthouse 13 по опубликованному прототипу на GitHub Pages, {auditDate.after}, мобильный профиль с имитацией медленной сети; для главной — медиана трёх замеров. И то и другое — лабораторные замеры, не данные реальных посетителей.
-	</p>
+	</p> -->
 </section>
 
 <style>
